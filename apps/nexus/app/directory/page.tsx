@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 import { createClient, getUser, getUserPermissions } from '@campuz360/auth/server';
 import { Badge, Button, Card, Input, ModuleChrome } from '@campuz360/ui';
 import { assignRoleAction, suspendUserAction } from '../actions';
+import { unsuspendUserAction } from './actions';
 
 export default async function DirectoryPage({
   searchParams,
@@ -48,10 +49,17 @@ export default async function DirectoryPage({
                     <Input name="moduleScope" placeholder="module scope (optional)" className="w-40" />
                     <Button type="submit" size="sm">Grant role</Button>
                   </form>
-                  <form action={suspendUserAction}>
-                    <input type="hidden" name="userId" value={p.id} />
-                    <Button type="submit" size="sm" variant="danger">Suspend</Button>
-                  </form>
+                  {p.is_active ? (
+                    <form action={suspendUserAction}>
+                      <input type="hidden" name="userId" value={p.id} />
+                      <Button type="submit" size="sm" variant="danger">Suspend</Button>
+                    </form>
+                  ) : p.id !== user.id ? (
+                    <form action={unsuspendUserAction}>
+                      <input type="hidden" name="userId" value={p.id} />
+                      <Button type="submit" size="sm" variant="outline">Unsuspend</Button>
+                    </form>
+                  ) : null}
                 </div>
               ) : null}
             </div>
